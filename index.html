@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Giáng Sinh Yêu Thương</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary-red: #ff4757;
+            --gold: #f1c40f;
+            --dark-green: #1b4d3e;
+            --bg: #0f172a;
+        }
+
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* --- Cảnh 1 --- */
+        #main-scene {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 1s ease-in-out;
+            z-index: 10;
+        }
+
+        .fade-out { opacity: 0; transform: scale(0.9); pointer-events: none; }
+
+        .tree-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .star {
+            width: 35px; height: 35px;
+            background: var(--gold);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: star-glow 2s infinite alternate;
+        }
+        @keyframes star-glow { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.15); opacity: 1; filter: brightness(1.2); } }
+
+        .tree-layer {
+            width: 0; height: 0;
+            border-left: solid transparent;
+            border-right: solid transparent;
+            border-bottom: solid var(--dark-green);
+            margin-top: -25px;
+            position: relative;
+        }
+        .layer-1 { border-left-width: 50px; border-right-width: 50px; border-bottom-width: 60px; z-index: 4; }
+        .layer-2 { border-left-width: 80px; border-right-width: 80px; border-bottom-width: 90px; z-index: 3; }
+        .layer-3 { border-left-width: 110px; border-right-width: 110px; border-bottom-width: 120px; z-index: 2; }
+
+        .light {
+            position: absolute;
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            animation: blink 1.2s infinite alternate;
+        }
+        @keyframes blink { from { opacity: 0.2; } to { opacity: 1; box-shadow: 0 0 5px white; } }
+
+        .gift-box {
+            font-size: 55px;
+            cursor: pointer;
+            margin-top: 15px;
+            animation: jump 2.5s infinite ease-in-out;
+        }
+        @keyframes jump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+        .hint-text {
+            font-size: 0.75rem;
+            opacity: 0.5;
+            margin-top: 8px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* --- Lời chúc --- */
+        .card-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .card {
+            background: #16241a;
+            border: 1px solid var(--gold);
+            padding: 25px; border-radius: 20px;
+            text-align: center; width: 85%;
+            animation: popUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popUp { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .card h1 { font-family: 'Dancing Script', cursive; color: var(--gold); font-size: 2.2rem; margin-bottom: 10px; }
+        .card p { font-size: 1rem; line-height: 1.5; margin-bottom: 25px; color: #e0e0e0; }
+
+        .love-btn {
+            background: var(--primary-red);
+            color: white; border: none;
+            padding: 12px 28px; border-radius: 25px;
+            font-size: 1rem; font-weight: bold; cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        /* --- Cảnh Cuối --- */
+        #final-scene {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: none; justify-content: center; align-items: center; flex-direction: column;
+            z-index: 2000;
+            background: radial-gradient(circle, #1e0a0a 0%, #000 100%);
+        }
+        .giant-heart {
+            font-size: 140px;
+            color: var(--primary-red);
+            filter: drop-shadow(0 0 15px rgba(255, 71, 87, 0.6));
+            animation: soft-heartbeat 2s infinite ease-in-out;
+        }
+        /* Nhịp đập nhẹ nhàng hơn, không giật mạnh */
+        @keyframes soft-heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .love-message {
+            margin-top: 25px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: white;
+            text-align: center;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Âm thanh "Sparkle" nhẹ nhàng (Thay thế cho tiếng chuông/đập ồn) -->
+    <audio id="soundTwinkle" src="https://assets.mixkit.co/active_storage/sfx/2630/2630-preview.mp3"></audio>
+
+    <div id="main-scene">
+        <div class="tree-container">
+            <div class="star"></div>
+            <div class="tree-layer layer-1" id="l1"></div>
+            <div class="tree-layer layer-2" id="l2"></div>
+            <div class="tree-layer layer-3" id="l3"></div>
+            <div style="width: 25px; height: 25px; background: #3e2723; border-radius: 2px;"></div>
+        </div>
+
+        <div class="gift-box" id="giftTrigger">🎁</div>
+        <p class="hint-text">Bấm vào đây ạ</p>
+    </div>
+
+    <div id="final-scene">
+        <div class="giant-heart">❤️</div>
+        <div class="love-message">Con yêu bố mẹ nhất trên đời!</div>
+    </div>
+
+    <div class="card-overlay" id="cardOverlay">
+        <div class="card">
+            <h1>Giáng Sinh An Lành</h1>
+            <p>Con chúc bố mẹ một mùa Noel tràn đầy niềm vui và hạnh phúc! 🎄❤️</p>
+            <button class="love-btn" id="finalTrigger">Bố mẹ nhấn xác nhận lời chúc!</button>
+        </div>
+    </div>
+
+    <script>
+        /** 1. TRANG TRÍ CÂY THÔNG **/
+        function addLights(id, count) {
+            const layer = document.getElementById(id);
+            const colors = ['#ff4757', '#f1c40f', '#2ecc71', '#ffffff'];
+            for (let i = 0; i < count; i++) {
+                const light = document.createElement('div');
+                light.className = 'light';
+                light.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                const width = (id === 'l1' ? 80 : id === 'l2' ? 140 : 200);
+                light.style.left = (Math.random() * width - width/2) + 'px';
+                light.style.top = (Math.random() * (id === 'l1' ? 40 : 70)) + 'px';
+                light.style.animationDelay = Math.random() * 2 + 's';
+                layer.appendChild(light);
+            }
+        }
+        addLights('l1', 6); addLights('l2', 10); addLights('l3', 15);
+
+        /** 2. TUYẾT RƠI NHẸ NHÀNG **/
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Snowflake {
+            constructor() { this.init(); }
+            init() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.r = Math.random() * 2 + 0.5;
+                this.s = Math.random() * 0.5 + 0.3;
+            }
+            update() { this.y += this.s; if (this.y > canvas.height) this.y = -5; }
+            draw() {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'; ctx.beginPath();
+                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        for(let i=0; i<70; i++) particles.push(new Snowflake());
+        function animate() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        /** 3. LOGIC TƯƠNG TÁC (ÂM THANH NHẸ) **/
+        const gift = document.getElementById('giftTrigger');
+        const overlay = document.getElementById('cardOverlay');
+        const finalBtn = document.getElementById('finalTrigger');
+        const main = document.getElementById('main-scene');
+        const final = document.getElementById('final-scene');
+        const soundTwinkle = document.getElementById('soundTwinkle');
+
+        gift.addEventListener('click', () => {
+            soundTwinkle.currentTime = 0;
+            soundTwinkle.volume = 0.4; // Chỉnh âm lượng nhỏ lại
+            soundTwinkle.play(); 
+            
+            confetti({
+                particleCount: 60,
+                spread: 60,
+                origin: { y: 0.7 },
+                colors: ['#ff4757', '#f1c40f', '#fff'],
+                ticks: 200 // Pháo giấy rơi nhanh hơn một chút cho gọn
+            });
+            overlay.style.display = 'flex';
+        });
+
+        finalBtn.addEventListener('click', () => {
+            soundTwinkle.currentTime = 0;
+            soundTwinkle.play();
+            
+            confetti({
+                particleCount: 80,
+                spread: 90,
+                origin: { y: 0.8 },
+                shapes: ['heart'],
+                colors: ['#ff4757'],
+                scalar: 1.2
+            });
+
+            overlay.style.display = 'none';
+            main.classList.add('fade-out');
+
+            setTimeout(() => {
+                main.style.display = 'none';
+                final.style.display = 'flex';
+                // Thêm một chút tuyết cho lung linh
+                for(let i=0; i<30; i++) particles.push(new Snowflake());
+            }, 800);
+        });
+    </script>
+</body>
+</html>
